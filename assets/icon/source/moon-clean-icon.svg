@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Moon Clean — crescent clean</title>
+  <desc id="desc">A forest-green crescent and a single clean sparkle on a warm white rounded square.</desc>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#F7F6F2" stroke="#E1E2DB" stroke-width="6"/>
+  <defs><mask id="crescent"><rect width="1024" height="1024" fill="white"/><circle cx="590" cy="392" r="218" fill="black"/></mask></defs>
+  <circle cx="466" cy="520" r="254" fill="#486555" mask="url(#crescent)"/>
+  <path d="M690 292 C696 350 715 369 773 375 C715 381 696 400 690 458 C684 400 665 381 607 375 C665 369 684 350 690 292Z" fill="#486555"/>
+</svg>

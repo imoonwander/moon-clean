@@ -1,0 +1,43 @@
+{
+  "channel": "beta",
+  "base": "../source/moon-clean-icon.svg",
+  "badge": "BETA vector ribbon; upper-right corner, clipped to tile, matching forest green",
+  "files": [
+    {
+      "path": "source/moon-clean-beta-icon.svg",
+      "sha256": "dd11cc3fbceaa22f7fafaa24817b253d7c76b34af11bb6b896ba4467cfe94efc"
+    },
+    {
+      "path": "beta/MoonCleanBeta.icns",
+      "sha256": "0558fa88af9b0916c547b3bce34359a46cf5f694b79d9246fff21906e1464e98"
+    },
+    {
+      "path": "beta/moon-clean-beta-icon-1024.png",
+      "sha256": "58199843b71a00969d4b05277686c1d3c35a7965b9656c8c0c8b63400f76c647"
+    },
+    {
+      "path": "beta/moon-clean-beta-icon-128.png",
+      "sha256": "ccc00a54b44dcacadec21e60e6bbc15a0086b67ae12249861d1e9b8cb37576cb"
+    },
+    {
+      "path": "beta/moon-clean-beta-icon-16.png",
+      "sha256": "54666443c00ec15ca5e75c3481c4c8664841aa1c586ff2ed5da17b028aa9a337"
+    },
+    {
+      "path": "beta/moon-clean-beta-icon-256.png",
+      "sha256": "cea999c575efc9f1776ada8a6c6c7a501160d0ba7140d01e6cd065b4d7b8f221"
+    },
+    {
+      "path": "beta/moon-clean-beta-icon-32.png",
+      "sha256": "da122818b7e92a9af8e1939288762c700557b0724d87747d714a65297151d222"
+    },
+    {
+      "path": "beta/moon-clean-beta-icon-512.png",
+      "sha256": "6f2f42022cdf992b6afc12cc9e2b0969fa2a8c7c54ef8c6a8a9f45c5530c7b26"
+    },
+    {
+      "path": "beta/moon-clean-beta-icon-64.png",
+      "sha256": "050910a7c77b69be0a74c2b51ffecba284b3ccca7de998abf50803a8e51d08c5"
+    }
+  ]
+}

@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Moon Clean Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #292e2b;
+      --muted: #66736b;
+      --line: #dce4de;
+      --surface: #f7f6f2;
+      --paper: #ffffff;
+      --green: #476654;
+      --green-bg: #e7f5ed;
+      --amber: #986000;
+      --amber-bg: #fff4d6;
+      --red: #a33b32;
+      --red-bg: #fae9e6;
+      --blue: #235c9d;
+      --blue-bg: #eaf2fb;
+    }
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; min-height: 100%; overflow-x: hidden; }
+    body { margin: 0; color: var(--ink); background: var(--surface); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: 0; }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .shell { display: grid; grid-template-columns: 238px minmax(0, 1fr); width: min(1480px, 100%); min-height: 100vh; margin: 0 auto; background: var(--surface); }
+    .report-sidebar { position: sticky; top: 0; align-self: start; height: 100vh; padding: 22px 16px; border-right: 1px solid var(--line); background: #eeefe9; }
+    .sidebar-brand { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 8px 18px; border-bottom: 1px solid var(--line); }
+    .sidebar-brand img { width: 38px; height: 38px; object-fit: contain; }
+    .sidebar-brand strong { display: block; font-size: 15px; }
+    .sidebar-brand span { display: block; color: var(--muted); font-size: 12px; }
+    .sidebar-status { margin: 16px 7px 18px; padding: 11px 12px; border: 1px solid #b9d9c5; border-radius: 6px; background: var(--green-bg); }
+    .status-line { display: flex; align-items: center; gap: 8px; color: #174f35; font-weight: 700; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .sidebar-status small { display: block; margin-top: 4px; color: #52705f; font-size: 12px; }
+    .sidebar-nav { display: grid; gap: 16px; }
+    .nav-group { display: grid; gap: 3px; }
+    .nav-label { margin: 0 9px 3px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .nav-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 42px; gap: 10px; border: 0; border-radius: 5px; padding: 9px 10px; color: #4f5e54; background: transparent; text-align: left; }
+    .nav-button:hover { background: rgba(255,255,255,.72); color: var(--ink); }
+    .nav-button.active { color: var(--ink); background: var(--paper); box-shadow: inset 3px 0 0 var(--green); font-weight: 700; }
+    .nav-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .sidebar-foot { position: absolute; right: 23px; bottom: 20px; left: 23px; color: var(--muted); font-size: 12px; }
+    .report-main { min-width: 0; padding: 26px 34px 56px; }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 0 0 20px; border-bottom: 1px solid var(--line); }
+    .brand { color: var(--green); font-size: 12px; font-weight: 700; }
+    h1 { margin: 5px 0 5px; font-size: 32px; line-height: 1.16; font-weight: 750; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 16px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn { min-height: 38px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px 12px; border-radius: 6px; }
+    .btn:hover { border-color: #9caf9f; }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: white; }
+    .meta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .meta span { padding-right: 12px; border-right: 1px solid var(--line); }
+    .meta span:last-child { border-right: 0; }
+    .notice { margin: 20px 0 0; padding: 13px 15px; border-left: 4px solid var(--blue); background: var(--blue-bg); color: #214a77; overflow-wrap: anywhere; }
+    .notice.update { border-left-color: var(--amber); background: var(--amber-bg); color: #6e4900; }
+    .view-section { min-width: 0; }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin: 24px 0 14px; }
+    .section-heading h2 { margin: 0 0 4px; font-size: 22px; }
+    .section-heading p { margin: 0; color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin: 24px 0; background: var(--line); border: 1px solid var(--line); }
+    .metric { min-height: 108px; padding: 18px; background: var(--paper); }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-value { margin-top: 12px; font-size: 25px; font-weight: 720; overflow-wrap: anywhere; }
+    .next { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 18px; border: 1px solid var(--line); background: var(--paper); }
+    .next strong { display: block; margin-bottom: 3px; }
+    .next > div { min-width: 0; }
+    .next p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+    .module-list { margin: 24px 0; border-top: 1px solid var(--line); }
+    .module-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, auto) 20px; width: 100%; min-height: 58px; align-items: center; gap: 14px; border: 0; border-bottom: 1px solid var(--line); padding: 9px 12px; color: var(--ink); background: var(--paper); text-align: left; }
+    .module-row:hover { background: #f9fbf9; }
+    .module-row strong { display: block; }
+    .module-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .module-meta { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .module-arrow { color: var(--muted); font-size: 19px; }
+    .decision { margin: 24px 0; padding: 20px; border: 1px solid var(--line); background: var(--paper); }
+    .decision[hidden] { display: none; }
+    .decision-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+    .decision-head h2 { margin: 0 0 3px; font-size: 20px; }
+    .decision-head p { margin: 0; color: var(--muted); }
+    .decision-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .decision-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+    .decision-card.ready { border-top: 3px solid var(--green); }
+    .decision-card.quit { border-top: 3px solid var(--amber); }
+    .decision-card.protect { border-top: 3px solid var(--red); }
+    .decision-label { color: var(--muted); font-size: 12px; }
+    .decision-value { margin: 4px 0 10px; font-size: 23px; font-weight: 720; }
+    .decision-list { display: grid; gap: 7px; }
+    .decision-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding-top: 7px; border-top: 1px solid var(--line); }
+    .decision-row span:first-child { overflow-wrap: anywhere; }
+    .decision-row span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .decision-note { margin: 0; color: var(--muted); font-size: 12px; }
+    .app-explorer { display: grid; width: 100%; min-width: 0; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .app-explorer[hidden] { display: none; }
+    .app-sidebar { position: sticky; top: 16px; padding-right: 18px; border-right: 1px solid var(--line); }
+    .app-sidebar h2 { margin: 0 0 12px; font-size: 18px; }
+    .app-filter-group { margin-top: 20px; }
+    .app-filter-title { margin: 0 0 7px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .app-filter { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; gap: 10px; border: 0; border-radius: 5px; padding: 8px 9px; color: var(--muted); background: transparent; text-align: left; }
+    .app-filter.active { color: var(--ink); background: var(--green-bg); font-weight: 650; }
+    .app-filter span:last-child { font-variant-numeric: tabular-nums; }
+    .app-main, .app-list, .app-row { min-width: 0; }
+    .app-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 14px; }
+    .app-head h2 { margin: 0 0 3px; font-size: 24px; }
+    .app-head p { margin: 0; color: var(--muted); }
+    .app-controls { display: flex; gap: 8px; align-items: center; }
+    .app-controls select, .app-controls input { height: 38px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: 0 10px; color: var(--ink); }
+    .app-controls input { width: 220px; }
+    .selection-bar { position: sticky; bottom: 12px; z-index: 4; display: flex; justify-content: space-between; gap: 14px; align-items: center; min-height: 54px; margin: 0 0 12px; padding: 9px 12px; border: 1px solid #9caf9f; background: var(--paper); box-shadow: 0 8px 24px rgba(23,32,27,.12); }
+    .selection-bar span { color: var(--muted); }
+    .selection-bar .btn:disabled { cursor: not-allowed; opacity: .45; }
+    .app-list { border-top: 1px solid var(--line); }
+    .app-row > summary { width: 100%; min-width: 0; grid-template-columns: 28px 42px minmax(160px, 1fr) minmax(160px, .8fr) 110px 20px; min-height: 68px; padding: 8px 10px; }
+    .app-check { width: 18px; height: 18px; margin: 0; accent-color: var(--green); }
+    .app-row .item-icon, .app-row .item-visual { width: 40px; height: 40px; }
+    .app-identity { min-width: 0; }
+    .app-identity strong { display: block; overflow-wrap: anywhere; }
+    .app-meta, .app-breakdown { color: var(--muted); font-size: 12px; }
+    .app-total { text-align: right; font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .app-detail { padding: 0 10px 18px 80px; }
+    .app-size-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 12px 0; border: 1px solid var(--line); background: var(--line); }
+    .app-size-grid div { padding: 10px; background: var(--surface); }
+    .app-size-grid span { display: block; color: var(--muted); font-size: 11px; }
+    .app-size-grid strong { display: block; margin-top: 3px; }
+    .related-list { display: grid; gap: 1px; border: 1px solid var(--line); background: var(--line); }
+    .related-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 10px; background: var(--paper); }
+    .related-row .path { padding: 0; border: 0; background: transparent; }
+    .related-row small { display: block; margin-top: 3px; color: var(--muted); }
+    .tool-explorer[hidden] { display: none; }
+    .tool-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 14px; }
+    .tool-head h2 { margin: 0 0 3px; font-size: 24px; }
+    .tool-head p { margin: 0; color: var(--muted); }
+    .tool-controls { display: flex; gap: 8px; }
+    .tool-controls select, .tool-controls input { height: 38px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: 0 10px; color: var(--ink); }
+    .tool-controls input { width: 230px; }
+    .tool-groups { display: inline-flex; gap: 4px; margin-bottom: 12px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
+    .tool-groups button { border: 0; border-radius: 4px; padding: 7px 11px; color: var(--muted); background: transparent; }
+    .tool-groups button.active { color: white; background: var(--ink); }
+    .tool-list { border-top: 1px solid var(--line); }
+    .tool-row > summary { grid-template-columns: 42px minmax(180px, 1fr) minmax(150px, .7fr) 110px 20px; min-height: 68px; }
+    .tool-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 6px; color: #174f35; background: var(--green-bg); font-weight: 750; }
+    .tool-row.dev .tool-mark { color: #29557e; background: var(--blue-bg); }
+    .tool-identity strong { display: block; }
+    .tool-meta { color: var(--muted); font-size: 12px; }
+    .tool-size { text-align: right; font-weight: 680; white-space: nowrap; }
+    .tool-detail { padding: 0 14px 20px 66px; }
+    .tool-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 12px 0; border: 1px solid var(--line); background: var(--line); }
+    .tool-stat-grid div { padding: 10px; background: var(--surface); }
+    .tool-stat-grid span { display: block; color: var(--muted); font-size: 11px; }
+    .tool-stat-grid strong { display: block; margin-top: 3px; overflow-wrap: anywhere; }
+    .tool-section-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 16px 0 7px; }
+    .tool-section-head h3 { margin: 0; font-size: 14px; }
+    .tool-table { border: 1px solid var(--line); }
+    .tool-child { display: grid; grid-template-columns: minmax(0, 1fr) 130px 100px; gap: 12px; align-items: center; padding: 9px 10px; border-bottom: 1px solid var(--line); background: var(--paper); }
+    .tool-child:last-child { border-bottom: 0; }
+    .tool-child-main { min-width: 0; }
+    .tool-child-main strong { display: block; overflow-wrap: anywhere; }
+    .tool-child-main small { display: block; color: var(--muted); }
+    .risk-text { font-size: 12px; }
+    .risk-text.rebuildable { color: var(--green); }
+    .risk-text.review { color: var(--amber); }
+    .risk-text.user-data, .risk-text.keep { color: var(--red); }
+    .tool-extensions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tool-extensions span { padding: 4px 7px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12px; }
+    .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .insights[hidden] { display: none; }
+    .insights h2 { margin: 0 0 8px; font-size: 15px; }
+    .insight-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .insight-list span { padding: 5px 8px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); }
+    .toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 12px; padding: 10px 0; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); }
+    .segments { display: inline-flex; border: 1px solid var(--line); background: var(--paper); padding: 3px; border-radius: 7px; }
+    .segments button { border: 0; background: transparent; color: var(--muted); padding: 7px 10px; border-radius: 4px; }
+    .segments button.active { background: var(--ink); color: white; }
+    .toolbar-controls { display: flex; gap: 8px; align-items: center; }
+    .sort, .search { height: 38px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: 0 11px; color: var(--ink); }
+    .sort { min-width: 142px; }
+    .search { width: min(280px, 36vw); }
+    .results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 10px 0; }
+    .results-head h2 { margin: 0; font-size: 19px; }
+    .count { color: var(--muted); }
+    .items { border-top: 1px solid var(--line); }
+    details { background: var(--paper); border-bottom: 1px solid var(--line); }
+    summary { list-style: none; display: grid; grid-template-columns: 38px minmax(180px, 1fr) minmax(110px, .5fr) 120px 24px; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    .item-visual { display: grid; width: 36px; height: 36px; place-items: center; }
+    .item-icon { display: block; width: 36px; height: 36px; object-fit: contain; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .dot.rebuildable { background: var(--green); }
+    .dot.user-data, .dot.keep { background: var(--red); }
+    .item-name { font-weight: 670; overflow-wrap: anywhere; }
+    .category { color: var(--muted); }
+    .size { text-align: right; font-variant-numeric: tabular-nums; }
+    .chevron { color: var(--muted); transition: transform .15s ease; }
+    details[open] .chevron { transform: rotate(90deg); }
+    .detail { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 0 14px 18px 38px; }
+    .path { padding: 9px 11px; background: var(--surface); border: 1px solid var(--line); color: #3e4c43; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    .note { margin: 10px 0 0; color: var(--muted); }
+    .facts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .facts span { padding: 4px 7px; background: var(--blue-bg); color: #365b7e; font-size: 12px; }
+    .detail-actions { display: flex; align-items: start; gap: 7px; }
+    .empty { padding: 48px 16px; text-align: center; color: var(--muted); background: var(--paper); border-bottom: 1px solid var(--line); }
+    .warnings { margin-top: 24px; padding: 16px; border: 1px solid #edd7ae; background: #fffaf0; }
+    .warnings h2 { margin: 0 0 8px; font-size: 15px; }
+    .warnings ul { margin: 0; padding-left: 20px; color: #735b2f; }
+    .scope-list { display: grid; gap: 1px; border: 1px solid var(--line); background: var(--line); }
+    .scope-row { padding: 11px 12px; background: var(--paper); }
+    .scope-row.scanned { box-shadow: inset 3px 0 0 var(--green); }
+    .scope-row.excluded { box-shadow: inset 3px 0 0 var(--amber); }
+    footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 10px 13px; border-radius: 5px; background: var(--ink); color: white; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .18s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .copy-fallback { position: fixed; left: 50%; bottom: 18px; z-index: 6; width: min(620px, calc(100vw - 28px)); transform: translateX(-50%); padding: 13px; border: 1px solid #9caf9f; background: var(--paper); box-shadow: 0 12px 36px rgba(23,32,27,.18); }
+    .copy-fallback[hidden] { display: none; }
+    .copy-fallback-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .copy-fallback-head strong { font-size: 13px; }
+    .copy-fallback textarea { display: block; width: 100%; min-height: 82px; resize: vertical; border: 1px solid var(--line); padding: 9px; color: var(--ink); background: var(--surface); }
+    .icon-btn { width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+      .report-sidebar { position: static; height: auto; padding: 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .sidebar-brand { padding: 0 4px 12px; }
+      .sidebar-status { position: absolute; top: 13px; right: 14px; width: 172px; margin: 0; }
+      .sidebar-nav { display: flex; gap: 6px; overflow-x: auto; padding-top: 12px; }
+      .nav-group { display: contents; }
+      .nav-label, .sidebar-foot { display: none; }
+      .nav-button { display: inline-flex; width: auto; min-width: max-content; min-height: 40px; border: 1px solid var(--line); background: var(--paper); }
+      .nav-button.active { box-shadow: inset 0 -3px 0 var(--green); }
+      .report-main { padding: 22px 22px 44px; }
+    }
+    @media (max-width: 760px) {
+      .report-main { padding: 18px 14px 40px; }
+      .sidebar-status { position: static; width: auto; margin: 12px 4px 0; }
+      header { display: block; }
+      h1 { font-size: 26px; }
+      .header-actions { justify-content: flex-start; margin-top: 16px; }
+      .section-heading { display: block; }
+      .section-heading .btn { width: 100%; margin-top: 12px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric { min-height: 92px; padding: 14px; }
+      .metric-value { font-size: 20px; }
+      .next { grid-template-columns: minmax(0, 1fr); }
+      .next .btn.primary { width: 100%; }
+      .module-row { grid-template-columns: minmax(0, 1fr) 18px; }
+      .module-meta { display: none; }
+      .decision { padding: 15px; }
+      .decision-head { display: block; }
+      .decision-head .btn { width: 100%; margin-top: 12px; }
+      .decision-grid { grid-template-columns: 1fr; }
+      .app-explorer { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .app-sidebar { position: static; padding: 0 0 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .app-filter-group { margin-top: 12px; }
+      .app-filter-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; }
+      .app-filter { display: inline-flex; width: auto; white-space: nowrap; border: 1px solid var(--line); }
+      .app-head { display: block; }
+      .app-controls { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr); margin-top: 12px; }
+      .app-controls input, .app-controls select { width: 100%; min-width: 0; }
+      .selection-bar { align-items: stretch; flex-direction: column; }
+      .app-row > summary { grid-template-columns: 24px 36px minmax(0, 1fr) 86px 18px; gap: 7px; }
+      .app-row .item-icon, .app-row .item-visual { width: 34px; height: 34px; }
+      .app-row .app-breakdown { display: none; }
+      .app-detail { padding-left: 10px; }
+      .app-size-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .tool-head { display: block; }
+      .tool-controls { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr); margin-top: 12px; }
+      .tool-controls select, .tool-controls input { width: 100%; min-width: 0; }
+      .tool-groups { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+      .tool-groups button { padding: 7px 4px; }
+      .tool-row > summary { grid-template-columns: 38px minmax(0, 1fr) 88px 18px; gap: 8px; }
+      .tool-row > summary .tool-meta-col { display: none; }
+      .tool-detail { padding-left: 10px; }
+      .tool-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tool-child { grid-template-columns: minmax(0, 1fr) 84px; }
+      .tool-child .risk-text { display: none; }
+      .insights { grid-template-columns: 1fr; gap: 14px; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .segments { display: grid; grid-template-columns: repeat(4, 1fr); }
+      .segments button { padding: 7px 4px; font-size: 12px; }
+      .toolbar-controls { display: grid; grid-template-columns: minmax(118px, .8fr) minmax(0, 1.2fr); }
+      .sort, .search { width: 100%; min-width: 0; }
+      summary { grid-template-columns: 34px minmax(0, 1fr) 84px 18px; gap: 8px; padding: 8px 10px; }
+      .item-visual, .item-icon { width: 32px; height: 32px; }
+      summary .category { display: none; }
+      .detail { grid-template-columns: 1fr; padding-left: 27px; }
+      .detail-actions { flex-wrap: wrap; }
+      footer { display: block; }
+    }
+    @media print {
+      body { background: white; }
+      .shell { display: block; max-width: none; padding: 0; }
+      .report-sidebar { display: none; }
+      .report-main { padding: 0; }
+      .header-actions, .toolbar, .detail-actions, .toast, .module-list { display: none !important; }
+      details { break-inside: avoid; }
+      details .detail { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="report-sidebar">
+      <div class="sidebar-brand">
+        <img src="__BRAND_ICON__" alt="Moon Clean">
+        <div><strong>Moon Clean</strong><span>Mac 空间体检</span></div>
+      </div>
+      <div class="sidebar-status">
+        <div class="status-line"><span class="status-dot"></span><span>本地只读报告</span></div>
+        <small id="sidebarTime"></small>
+      </div>
+      <nav class="sidebar-nav" id="reportNav" aria-label="报告模块">
+        <div class="nav-group">
+          <p class="nav-label">扫描</p>
+          <button class="nav-button active" data-view="overview" type="button" aria-current="page"><span>体检概览</span><span class="nav-count">总览</span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">清理</p>
+          <button class="nav-button" data-view="cleanup" id="cleanupNav" type="button"><span>清理建议</span><span class="nav-count" id="cleanupNavCount"></span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">内容</p>
+          <button class="nav-button" data-view="apps" id="appsNav" type="button"><span>应用</span><span class="nav-count" id="appsNavCount"></span></button>
+          <button class="nav-button" data-view="files" id="filesNav" type="button"><span>文件与目录</span><span class="nav-count" id="filesNavCount"></span></button>
+          <button class="nav-button" data-view="tools" id="toolsNav" type="button"><span>工具目录</span><span class="nav-count" id="toolsNavCount"></span></button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">记录</p>
+          <button class="nav-button" data-view="report" type="button"><span>扫描范围</span><span class="nav-count" id="reportNavCount"></span></button>
+        </div>
+      </nav>
+      <div class="sidebar-foot">不读取个人文档正文 · 未执行删除</div>
+    </aside>
+
+    <main class="report-main">
+      <header>
+        <div>
+          <div class="brand" id="headerBrand">只读体检</div>
+          <h1 id="title"></h1>
+          <p class="subtitle" id="subtitle"></p>
+          <div class="meta" id="meta"></div>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="expandButton" type="button" hidden>展开全部</button>
+          <button class="btn" type="button" onclick="window.print()">打印报告</button>
+        </div>
+      </header>
+
+      <section class="view-section" id="overviewPanel" data-view-panel="overview">
+        <div class="notice" id="safetyNotice"></div>
+        <div class="notice update" id="updateNotice" hidden></div>
+        <section class="metrics" id="metrics"></section>
+        <section class="module-list" aria-label="体检模块">
+          <button class="module-row" data-open-view="cleanup" id="cleanupModule" type="button">
+            <span><strong>清理建议</strong><small>可重建缓存、退出应用后处理与保护项</small></span><span class="module-meta" id="cleanupModuleMeta"></span><span class="module-arrow">›</span>
+          </button>
+          <button class="module-row" data-open-view="apps" id="appsModule" type="button">
+            <span><strong>应用</strong><small>应用本体、精确关联数据与卸载核对</small></span><span class="module-meta" id="appsModuleMeta"></span><span class="module-arrow">›</span>
+          </button>
+          <button class="module-row" data-open-view="files" id="filesModule" type="button">
+            <span><strong>文件与目录</strong><small>最大目录、大文件、时间和类型分布</small></span><span class="module-meta" id="filesModuleMeta"></span><span class="module-arrow">›</span>
+          </button>
+          <button class="module-row" data-open-view="tools" id="toolsModule" type="button">
+            <span><strong>工具目录</strong><small>AI Agent 与开发工具目录的只读元数据</small></span><span class="module-meta" id="toolsModuleMeta"></span><span class="module-arrow">›</span>
+          </button>
+          <button class="module-row" data-open-view="report" type="button">
+            <span><strong>扫描范围</strong><small>已扫描、主动排除与权限遗漏</small></span><span class="module-meta" id="reportModuleMeta"></span><span class="module-arrow">›</span>
+          </button>
+        </section>
+        <section class="next">
+          <div><strong>建议下一步</strong><p id="nextStep"></p></div>
+          <button class="btn primary" id="copyRequest" type="button">复制给 Agent</button>
+        </section>
+      </section>
+
+      <section class="view-section" id="cleanupPanel" data-view-panel="cleanup" hidden>
+        <div class="section-heading">
+          <div><h2>清理建议</h2><p>候选值是当前占用，不是保证可释放空间。</p></div>
+          <button class="btn primary" id="copyCleanupRequest" type="button">复制核对请求</button>
+        </div>
+        <section class="decision" id="decisionBoard" hidden>
+          <div class="decision-head"><div><p id="decisionNote"></p></div></div>
+          <div class="decision-grid">
+            <article class="decision-card ready">
+              <div class="decision-label" id="readyLabel">推荐优先处理</div>
+              <div class="decision-value" id="readyValue"></div>
+              <div class="decision-list" id="readyList"></div>
+            </article>
+            <article class="decision-card quit">
+              <div class="decision-label" id="quitLabel">退出应用后处理</div>
+              <div class="decision-value" id="quitValue"></div>
+              <div class="decision-list" id="quitList"></div>
+            </article>
+            <article class="decision-card protect">
+              <div class="decision-label">不要直接删除</div>
+              <div class="decision-value" id="protectValue"></div>
+              <p class="decision-note">用户数据、大文件、项目和应用本体只做人工判断；稀疏磁盘镜像不能按逻辑大小估算释放空间。</p>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section class="view-section" id="filesPanel" data-view-panel="files" hidden>
+        <section class="insights" id="insights" hidden>
+          <div id="ageInsight"><h2>文件时间分布</h2><div class="insight-list"></div></div>
+          <div id="extensionInsight"><h2>常见扩展名</h2><div class="insight-list"></div></div>
+        </section>
+      </section>
+
+      <section class="view-section tool-explorer" id="toolExplorer" data-view-panel="tools" hidden>
+      <div class="tool-head">
+        <div><h2>特殊工具目录</h2><p id="toolCount"></p></div>
+        <div class="tool-controls">
+          <select id="toolSort" aria-label="工具目录排序">
+            <option value="size-desc">占用：从大到小</option>
+            <option value="files-desc">文件数量：从多到少</option>
+            <option value="name">名称：A–Z</option>
+          </select>
+          <input id="toolSearch" type="search" placeholder="搜索工具或子目录" aria-label="搜索工具目录">
+        </div>
+      </div>
+      <div class="tool-groups" id="toolGroups" aria-label="工具目录分组"></div>
+      <section class="tool-list" id="toolList"></section>
+      </section>
+
+      <section class="view-section app-explorer" id="appExplorer" data-view-panel="apps" hidden>
+      <aside class="app-sidebar">
+        <h2>应用筛选</h2>
+        <div class="app-filter-list" id="appPrimaryFilters"></div>
+        <div class="app-filter-group" id="appVendorGroup">
+          <div class="app-filter-title">厂商</div>
+          <div class="app-filter-list" id="appVendorFilters"></div>
+        </div>
+      </aside>
+      <div class="app-main">
+        <div class="app-head">
+          <div><h2>所有应用</h2><p id="appCount"></p></div>
+          <div class="app-controls">
+            <select id="appSort" aria-label="应用排序">
+              <option value="total-desc">合计占用：从大到小</option>
+              <option value="bundle-desc">应用本体：从大到小</option>
+              <option value="related-desc">关联数据：从大到小</option>
+              <option value="name">名称：A–Z</option>
+              <option value="last-used">最后使用时间</option>
+            </select>
+            <input id="appSearch" type="search" placeholder="搜索应用" aria-label="搜索应用">
+          </div>
+        </div>
+        <div class="selection-bar" id="selectionBar" hidden>
+          <span id="selectionCount">尚未选择应用</span>
+          <button class="btn primary" id="copyUninstallRequest" type="button" disabled>复制卸载核对请求</button>
+        </div>
+        <section class="app-list" id="appList"></section>
+      </div>
+      </section>
+
+      <section class="view-section" id="reportPanel" data-view-panel="report" hidden>
+        <div class="section-heading"><div><h2>扫描范围</h2><p>明确区分已扫描、主动排除和权限未覆盖项。</p></div></div>
+        <div class="notice" id="reportSafetyNotice"></div>
+        <section class="scope-list" id="scopeList"></section>
+        <section class="warnings" id="warnings" hidden><h2>扫描未覆盖项</h2><ul></ul></section>
+      </section>
+
+      <section class="view-section" id="resultsExplorer" hidden>
+        <div class="toolbar">
+          <div class="segments" id="riskSegments" aria-label="风险筛选">
+        <button class="active" data-risk="all" type="button">全部</button>
+        <button data-risk="rebuildable" type="button">可重建</button>
+        <button data-risk="review" type="button">需复核</button>
+        <button data-risk="user-data" type="button">用户数据</button>
+      </div>
+      <div class="toolbar-controls">
+        <select class="sort" id="sort" aria-label="扫描结果排序">
+          <option value="recommended">建议顺序</option>
+          <option value="size-desc">大小：从大到小</option>
+          <option value="size-asc">大小：从小到大</option>
+          <option value="name">名称：A–Z</option>
+        </select>
+        <input class="search" id="search" type="search" placeholder="搜索名称、类别或路径" aria-label="搜索报告">
+      </div>
+        </div>
+        <div class="results-head"><div><h2 id="resultsTitle">扫描结果</h2><span class="count" id="resultsDescription"></span></div><span class="count" id="count"></span></div>
+        <section class="items" id="items"></section>
+      </section>
+
+      <footer><span id="footerVersion"></span><span>只读报告 · 不读取文件正文 · 未执行删除</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="copy-fallback" id="copyFallback" hidden>
+    <div class="copy-fallback-head"><strong>自动复制受限，文本已选中：桌面按 ⌘C，移动端长按复制</strong><button class="icon-btn" id="closeCopyFallback" type="button" aria-label="关闭复制框" title="关闭">×</button></div>
+    <textarea id="copyFallbackText" readonly aria-label="待复制文本"></textarea>
+  </div>
+
+  <script>
+    const DATA = __REPORT_DATA__;
+    const riskLabels = { rebuildable: '可重建', review: '需复核', 'user-data': '用户数据', keep: '保留' };
+    const categoryLabels = { application: '应用本体', cache: '缓存', logs: '日志', settings: '设置', state: '会话状态', container: '应用容器', 'app-support': '应用数据', 'direct-child': '直属项目', 'large-file': '大文件' };
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    let activeRisk = 'all';
+    let activeSort = 'recommended';
+    let expanded = false;
+    let currentView = 'overview';
+    let appFilter = 'all';
+    let appSort = 'total-desc';
+    let toolGroup = 'all';
+    let toolSort = 'size-desc';
+    const selectedApps = new Set();
+    const appEntries = DATA.items.filter(entry => entry.category === 'application');
+    const toolEntries = DATA.items.filter(entry => entry.category === 'tool-directory');
+    const cleanupEntries = DATA.items.filter(entry => entry.source === '清理建议' || entry.condition);
+    const fileEntries = DATA.items.filter(entry => ['direct-child', 'large-file'].includes(entry.category) && entry.source !== '清理建议');
+
+    const toast = message => {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 1400);
+    };
+    const legacyCopy = text => {
+      const area = document.createElement('textarea');
+      area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      const ok = document.execCommand('copy'); area.remove();
+      return ok;
+    };
+    const showCopyFallback = text => {
+      const panel = document.getElementById('copyFallback');
+      const area = document.getElementById('copyFallbackText');
+      area.value = text; panel.hidden = false; area.focus(); area.select();
+    };
+    const copyText = async text => {
+      let ok = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await Promise.race([
+            navigator.clipboard.writeText(text),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('clipboard timeout')), 500))
+          ]);
+          ok = true;
+        } catch {}
+      }
+      if (!ok) ok = legacyCopy(text);
+      if (ok) toast('已复制');
+      else showCopyFallback(text);
+    };
+    document.getElementById('closeCopyFallback').addEventListener('click', () => {
+      document.getElementById('copyFallback').hidden = true;
+    });
+
+    if ((DATA.omission_count ?? DATA.warnings.length)) {
+      const status = document.querySelector('.status-line');
+      status.textContent = '读取有遗漏 · ' + (DATA.omission_count ?? DATA.warnings.length);
+      status.style.color = 'var(--amber)';
+      status.parentElement.style.background = 'var(--amber-bg)';
+    }
+    document.getElementById('meta').innerHTML = [
+      `生成时间 ${esc(DATA.generated_at.replace('T',' '))}`,
+      `范围 ${esc(({folder:'文件夹',app:'单个应用',applications:'应用清单',tools:'开发与 AI 工具',full:'综合体检'})[DATA.mode])}`,
+      DATA.redacted ? '已脱敏' : '本地原始报告'
+    ].map(value => `<span>${value}</span>`).join('');
+    document.getElementById('safetyNotice').textContent = DATA.safety;
+    document.getElementById('reportSafetyNotice').textContent = DATA.safety;
+    document.getElementById('sidebarTime').textContent = DATA.generated_at.replace('T',' ').slice(0, 16);
+    document.getElementById('nextStep').textContent = DATA.summary.next_step;
+    document.getElementById('footerVersion').textContent = `Moon Clean ${DATA.skill_version} · Schema ${DATA.schema_version}`;
+    document.getElementById('metrics').innerHTML = DATA.summary.metrics.map(metric => `
+      <div class="metric"><div class="metric-label">${esc(metric.label)}</div><div class="metric-value">${esc(metric.value)}</div></div>
+    `).join('');
+    const rebuildableItems = DATA.items.filter(entry => entry.risk === 'rebuildable');
+    const readyItems = rebuildableItems.filter(entry => entry.condition === 'ready');
+    const quitItems = rebuildableItems.filter(entry => entry.condition === 'quit-first');
+    const protectedItems = DATA.items.filter(entry => entry.risk === 'user-data' || entry.risk === 'keep');
+    const formatBytes = bytes => {
+      let value = Number(bytes || 0);
+      const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+      let unit = 0;
+      while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
+      return `${unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
+    };
+    const metricValue = label => DATA.summary.metrics.find(metric => metric.label === label)?.value || '';
+    const cleanupBytes = Number(DATA.summary.cleanup?.candidate_bytes || cleanupEntries.reduce((total, entry) => total + Number(entry.size_bytes || 0), 0));
+    const toolBytes = toolEntries.reduce((total, entry) => total + Number(entry.size_bytes || 0), 0);
+    document.getElementById('cleanupNavCount').textContent = cleanupEntries.length;
+    document.getElementById('appsNavCount').textContent = appEntries.length;
+    document.getElementById('filesNavCount').textContent = fileEntries.length;
+    document.getElementById('toolsNavCount').textContent = toolEntries.length;
+    document.getElementById('reportNavCount').textContent = (DATA.omission_count ?? DATA.warnings.length);
+    document.getElementById('cleanupModuleMeta').textContent = `${cleanupEntries.length} 项 · ${formatBytes(cleanupBytes)}`;
+    document.getElementById('appsModuleMeta').textContent = `${appEntries.length} 个${metricValue('应用占用') ? ` · ${metricValue('应用占用')}` : ''}`;
+    document.getElementById('filesModuleMeta').textContent = `${fileEntries.length} 项${metricValue('主目录占用') ? ` · ${metricValue('主目录占用')}` : ''}`;
+    document.getElementById('toolsModuleMeta').textContent = `${toolEntries.length} 个 · ${formatBytes(toolBytes)}`;
+    document.getElementById('reportModuleMeta').textContent = (DATA.omission_count ?? DATA.warnings.length) ? `${(DATA.omission_count ?? DATA.warnings.length)} 个遗漏` : '未记录遗漏';
+    const decisionRows = entries => entries.length
+      ? entries.map(entry => `<div class="decision-row"><span>${esc(entry.name)}</span><span>${esc(entry.size)}</span></div>`).join('')
+      : '<p class="decision-note">本次未发现这一类候选</p>';
+    if (DATA.summary.cleanup) {
+      document.getElementById('decisionBoard').hidden = false;
+      document.getElementById('decisionNote').textContent = DATA.summary.cleanup.note;
+      document.getElementById('readyLabel').textContent = `推荐优先处理 · ${readyItems.length} 项`;
+      document.getElementById('quitLabel').textContent = `退出应用后处理 · ${quitItems.length} 项`;
+      document.getElementById('readyValue').textContent = formatBytes(DATA.summary.cleanup.ready_bytes);
+      document.getElementById('quitValue').textContent = formatBytes(DATA.summary.cleanup.quit_first_bytes);
+      document.getElementById('protectValue').textContent = `${protectedItems.length} 项`;
+      document.getElementById('readyList').innerHTML = decisionRows(readyItems);
+      document.getElementById('quitList').innerHTML = decisionRows(quitItems);
+      const cleanupNames = rebuildableItems.map(entry => `${entry.name}（${entry.size}）`).join('、');
+      const cleanupRequest = `请处理 Moon Clean 报告中的可重建缓存：${cleanupNames || '本次没有候选'}。只列出路径、占用与影响。由我在 Moon Clean 中复扫和确认；不要删除用户数据、项目、应用本体或浏览器 Profile。`;
+      document.getElementById('copyCleanupRequest').addEventListener('click', () => copyText(cleanupRequest));
+    }
+    if (DATA.summary.age_distribution || DATA.summary.extensions) {
+      const insights = document.getElementById('insights');
+      insights.hidden = false;
+      const ages = Object.entries(DATA.summary.age_distribution || {});
+      const extensions = DATA.summary.extensions || [];
+      document.querySelector('#ageInsight .insight-list').innerHTML = ages.map(([label, value]) => `<span>${esc(label.replace(" days", " 天").replace("Over ", "超过 "))} · ${esc(value)}</span>`).join('');
+      document.querySelector('#extensionInsight .insight-list').innerHTML = extensions.map(entry => `<span>.${esc(entry.name)} · ${esc(entry.count)}</span>`).join('');
+      document.getElementById('ageInsight').hidden = !ages.length;
+      document.getElementById('extensionInsight').hidden = !extensions.length;
+    }
+    const scope = DATA.summary.scope || [];
+    document.getElementById('scopeList').innerHTML = scope.length
+      ? scope.map(entry => `<div class="scope-row ${String(entry).startsWith('已扫描') ? 'scanned' : 'excluded'}">${esc(entry)}</div>`).join('')
+      : '<div class="empty">本报告没有额外的扫描范围说明</div>';
+
+    if (DATA.update && DATA.update.available) {
+      const notice = document.getElementById('updateNotice');
+      notice.hidden = false;
+      notice.textContent = `发现 Moon Clean ${DATA.update.latest}（当前 ${DATA.update.current}）。请先询问用户是否更新，不能自动更新。`;
+    }
+
+    const nextRequest = `请根据 Moon Clean 报告继续分析。模式：${DATA.mode}。${DATA.summary.next_step} 先列出候选路径、大小和风险，等我逐项确认，不要自动删除。`;
+    document.getElementById('copyRequest').addEventListener('click', () => copyText(nextRequest));
+
+    function visibleItems() {
+      const query = document.getElementById('search').value.trim().toLowerCase();
+      const sourceEntries = currentView === 'cleanup' ? cleanupEntries : fileEntries;
+      const entries = sourceEntries.filter(entry => {
+        const riskMatch = activeRisk === 'all' || entry.risk === activeRisk || (activeRisk === 'user-data' && entry.risk === 'keep');
+        const haystack = `${entry.name} ${entry.category} ${entry.path} ${entry.note}`.toLowerCase();
+        return riskMatch && (!query || haystack.includes(query));
+      });
+      if (activeSort === 'size-desc') entries.sort((a, b) => Number(b.size_bytes) - Number(a.size_bytes));
+      if (activeSort === 'size-asc') entries.sort((a, b) => Number(a.size_bytes) - Number(b.size_bytes));
+      if (activeSort === 'name') entries.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-CN'));
+      return entries;
+    }
+
+    function render() {
+      const entries = visibleItems();
+      const total = currentView === 'cleanup' ? cleanupEntries.length : fileEntries.length;
+      document.getElementById('count').textContent = `${entries.length} / ${total} 项`;
+      const root = document.getElementById('items');
+      if (!entries.length) {
+        root.innerHTML = '<div class="empty">没有符合当前筛选条件的项目</div>';
+        return;
+      }
+      root.innerHTML = entries.map((entry, index) => `
+        <details ${expanded ? 'open' : ''}>
+          <summary>
+            <span class="item-visual">${entry.icon ? `<img class="item-icon" src="${esc(entry.icon)}" alt="">` : `<span class="dot ${esc(entry.risk)}"></span>`}</span>
+            <span class="item-name">${esc(entry.name)}</span>
+            <span class="category">${esc(categoryLabels[entry.category] || entry.category)} · ${esc(riskLabels[entry.risk] || entry.risk)}</span>
+            <span class="size">${esc(entry.size)}</span>
+            <span class="chevron">›</span>
+          </summary>
+          <div class="detail">
+            <div><div class="path">${esc(entry.path)}</div><p class="note">${esc(entry.note)}</p>${entry.version || entry.bundle_id || entry.running || entry.source || entry.condition ? `<div class="facts">${entry.source ? `<span>来源 ${esc(entry.source)}</span>` : ''}${entry.condition ? `<span>${esc(entry.condition === 'quit-first' ? '退出应用后处理' : '待复核')}</span>` : ''}${entry.version ? `<span>版本 ${esc(entry.version)}</span>` : ''}${entry.bundle_id ? `<span>Bundle ID ${esc(entry.bundle_id)}</span>` : ''}${entry.running ? `<span>运行状态 ${esc({yes:'运行中',no:'未运行',unknown:'未知'}[entry.running] || entry.running)}</span>` : ''}</div>` : ''}</div>
+            <div class="detail-actions">${DATA.redacted ? '' : `<button class="btn copy-path" data-index="${index}" type="button">复制路径</button>`}</div>
+          </div>
+        </details>
+      `).join('');
+      root.querySelectorAll('.copy-path').forEach((button, index) => {
+        button.addEventListener('click', () => copyText(entries[index].path));
+      });
+    }
+
+    document.querySelectorAll('#riskSegments button').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('#riskSegments button').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      activeRisk = button.dataset.risk;
+      render();
+    }));
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('sort').addEventListener('change', event => {
+      activeSort = event.currentTarget.value;
+      render();
+    });
+    document.getElementById('expandButton').addEventListener('click', event => {
+      expanded = !expanded;
+      event.currentTarget.textContent = expanded ? '收起全部' : '展开全部';
+      if (currentView === 'cleanup' || currentView === 'files') render();
+      else document.querySelectorAll(`[data-view-panel="${currentView}"] details`).forEach(detail => { detail.open = expanded; });
+    });
+
+    const appUsageLabel = entry => {
+      if (entry.usage_status === 'unused') return `${entry.days_since_used} 天未使用`;
+      if (entry.days_since_used != null) return `${entry.days_since_used} 天前使用`;
+      return '使用时间未知';
+    };
+    const appFilterMatch = entry => {
+      if (appFilter === 'all') return true;
+      if (appFilter === 'unused') return entry.usage_status === 'unused';
+      if (appFilter === 'running') return entry.running === 'yes';
+      if (appFilter === 'app-store') return entry.store === 'App Store';
+      if (appFilter === 'other-store') return entry.store !== 'App Store';
+      if (appFilter === 'ios') return entry.platform === 'iPhone/iPad';
+      if (appFilter.startsWith('vendor:')) return entry.vendor === appFilter.slice(7);
+      return true;
+    };
+    const visibleApps = () => {
+      const query = document.getElementById('appSearch').value.trim().toLowerCase();
+      const entries = appEntries.filter(entry => appFilterMatch(entry) && (!query || `${entry.name} ${entry.vendor} ${entry.bundle_id}`.toLowerCase().includes(query)));
+      if (appSort === 'total-desc') entries.sort((a, b) => Number(b.app_total_bytes || b.size_bytes) - Number(a.app_total_bytes || a.size_bytes));
+      if (appSort === 'bundle-desc') entries.sort((a, b) => Number(b.app_bundle_bytes || b.size_bytes) - Number(a.app_bundle_bytes || a.size_bytes));
+      if (appSort === 'related-desc') entries.sort((a, b) => Number(b.related_bytes || 0) - Number(a.related_bytes || 0));
+      if (appSort === 'name') entries.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-CN'));
+      if (appSort === 'last-used') entries.sort((a, b) => Number(a.days_since_used ?? 1e9) - Number(b.days_since_used ?? 1e9));
+      return entries;
+    };
+    const filterButton = (label, value, count) => `<button class="app-filter ${appFilter === value ? 'active' : ''}" data-app-filter="${esc(value)}" type="button"><span>${esc(label)}</span><span>${esc(count)}</span></button>`;
+    function bindAppFilters() {
+      document.querySelectorAll('[data-app-filter]').forEach(button => button.addEventListener('click', () => {
+        appFilter = button.dataset.appFilter;
+        renderAppFilters();
+        renderApps();
+      }));
+    }
+    function renderAppFilters() {
+      const count = predicate => appEntries.filter(predicate).length;
+      document.getElementById('appPrimaryFilters').innerHTML = [
+        filterButton('全部应用', 'all', appEntries.length),
+        filterButton('180 天未使用', 'unused', count(entry => entry.usage_status === 'unused')),
+        filterButton('正在运行', 'running', count(entry => entry.running === 'yes')),
+        filterButton('App Store', 'app-store', count(entry => entry.store === 'App Store')),
+        filterButton('其他/未知来源', 'other-store', count(entry => entry.store !== 'App Store')),
+        filterButton('iPhone/iPad 应用', 'ios', count(entry => entry.platform === 'iPhone/iPad')),
+      ].join('');
+      const vendors = Object.entries(appEntries.reduce((result, entry) => {
+        const vendor = entry.vendor || '其他/未知';
+        result[vendor] = (result[vendor] || 0) + 1;
+        return result;
+      }, {})).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      document.getElementById('appVendorFilters').innerHTML = vendors.map(([vendor, count]) => filterButton(vendor, `vendor:${vendor}`, count)).join('');
+      bindAppFilters();
+    }
+    function renderSelection() {
+      const selected = appEntries.filter(entry => selectedApps.has(entry.path));
+      document.getElementById('selectionBar').hidden = !selected.length;
+      document.getElementById('selectionCount').textContent = selected.length ? `已选择 ${selected.length} 个应用，仅生成核对请求` : '尚未选择应用';
+      document.getElementById('copyUninstallRequest').disabled = !selected.length;
+    }
+    function renderApps() {
+      const entries = visibleApps();
+      document.getElementById('appCount').textContent = `${entries.length} / ${appEntries.length} 个应用；合计仅包含已精确识别的关联路径`;
+      const root = document.getElementById('appList');
+      if (!entries.length) {
+        root.innerHTML = '<div class="empty">没有符合当前筛选条件的应用</div>';
+        return;
+      }
+      root.innerHTML = entries.map(entry => {
+        const globalIndex = appEntries.indexOf(entry);
+        const related = entry.related_items || [];
+        const relatedHtml = related.length ? `<div class="related-list">${related.map(candidate => `
+          <div class="related-row">
+            <div><div class="path">${esc(candidate.path)}</div><small>${esc(candidate.category)} · ${esc(riskLabels[candidate.risk] || candidate.risk)} · ${esc(candidate.note)}</small></div>
+            <strong>${esc(candidate.size)}</strong>
+          </div>`).join('')}</div>` : '<p class="decision-note">未发现可精确关联的本地路径；不代表不存在其他数据。</p>';
+        return `<details class="app-row">
+          <summary>
+            <input class="app-check" data-app-index="${globalIndex}" type="checkbox" aria-label="选择 ${esc(entry.name)}" ${selectedApps.has(entry.path) ? 'checked' : ''}>
+            <span class="item-visual">${entry.icon ? `<img class="item-icon" src="${esc(entry.icon)}" alt="">` : `<span class="dot review"></span>`}</span>
+            <span class="app-identity"><strong>${esc(entry.name)}</strong><span class="app-meta">${esc(entry.vendor || '其他/未知')} · ${esc(entry.store || '其他/未知')} · ${esc(appUsageLabel(entry))}</span></span>
+            <span class="app-breakdown">本体 ${esc(entry.app_bundle_size || entry.size)} + 关联 ${esc(entry.related_size || '0 B')}</span>
+            <span class="app-total">${esc(entry.app_total_size || entry.size)}</span>
+            <span class="chevron">›</span>
+          </summary>
+          <div class="app-detail">
+            <div class="path">${esc(entry.path)}</div>
+            <div class="facts"><span>${esc(entry.running === 'yes' ? '运行中' : entry.running === 'no' ? '未运行' : '运行状态未知')}</span><span>${esc(entry.platform || 'Mac')}</span><span>版本 ${esc(entry.version || 'unknown')}</span><span>Bundle ID ${esc(entry.bundle_id || 'unknown')}</span></div>
+            <div class="app-size-grid"><div><span>应用本体</span><strong>${esc(entry.app_bundle_size || entry.size)}</strong></div><div><span>已识别关联数据</span><strong>${esc(entry.related_size || '0 B')}</strong></div><div><span>已识别合计</span><strong>${esc(entry.app_total_size || entry.size)}</strong></div></div>
+            ${relatedHtml}
+          </div>
+        </details>`;
+      }).join('');
+      root.querySelectorAll('.app-check').forEach(checkbox => {
+        checkbox.addEventListener('click', event => event.stopPropagation());
+        checkbox.addEventListener('change', event => {
+          const entry = appEntries[Number(event.currentTarget.dataset.appIndex)];
+          if (event.currentTarget.checked) selectedApps.add(entry.path);
+          else selectedApps.delete(entry.path);
+          renderSelection();
+        });
+      });
+    }
+    const visibleTools = () => {
+      const query = document.getElementById('toolSearch').value.trim().toLowerCase();
+      const entries = toolEntries.filter(entry => {
+        const groupMatch = toolGroup === 'all' || entry.tool_group === toolGroup;
+        const nestedNames = [...(entry.children || []), ...(entry.largest_files || [])].map(item => item.name).join(' ');
+        const queryMatch = !query || `${entry.name} ${entry.path} ${nestedNames}`.toLowerCase().includes(query);
+        return groupMatch && queryMatch;
+      });
+      if (toolSort === 'size-desc') entries.sort((a, b) => Number(b.size_bytes) - Number(a.size_bytes));
+      if (toolSort === 'files-desc') entries.sort((a, b) => Number(b.file_count) - Number(a.file_count));
+      if (toolSort === 'name') entries.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-CN'));
+      return entries;
+    };
+    function renderToolGroups() {
+      const count = group => toolEntries.filter(entry => group === 'all' || entry.tool_group === group).length;
+      document.getElementById('toolGroups').innerHTML = [
+        ['全部', 'all'], ['AI Agent', 'AI Agent'], ['开发工具', '开发工具']
+      ].map(([label, value]) => `<button class="${toolGroup === value ? 'active' : ''}" data-tool-group="${esc(value)}" type="button">${esc(label)} ${count(value)}</button>`).join('');
+      document.querySelectorAll('[data-tool-group]').forEach(button => button.addEventListener('click', () => {
+        toolGroup = button.dataset.toolGroup;
+        renderToolGroups();
+        renderTools();
+      }));
+    }
+    function renderTools() {
+      const entries = visibleTools();
+      document.getElementById('toolCount').textContent = `${entries.length} / ${toolEntries.length} 个目录；仅扫描名称、大小、时间与文件类型，不读取正文`;
+      const root = document.getElementById('toolList');
+      if (!entries.length) {
+        root.innerHTML = '<div class="empty">没有符合当前筛选条件的工具目录</div>';
+        return;
+      }
+      root.innerHTML = entries.map(entry => {
+        const globalIndex = toolEntries.indexOf(entry);
+        const children = entry.children || [];
+        const largest = entry.largest_files || [];
+        const childRows = children.length ? children.map(child => `<div class="tool-child"><div class="tool-child-main"><strong>${esc(child.name)}</strong><small>${esc(child.category)} · ${esc(child.note)}</small></div><span class="risk-text ${esc(child.risk)}">${esc(riskLabels[child.risk] || child.risk)}</span><strong>${esc(child.size)}</strong></div>`).join('') : '<div class="empty">没有直属项目</div>';
+        const largestRows = largest.length ? largest.map(file => `<div class="tool-child"><div class="tool-child-main"><strong>${esc(file.name)}</strong><small class="path">${esc(file.path)}</small></div><span class="risk-text user-data">元数据</span><strong>${esc(file.size)}</strong></div>`).join('') : '<div class="empty">没有可读取的大文件元数据</div>';
+        const extensions = (entry.extensions || []).map(extension => `<span>.${esc(extension.name)} · ${esc(extension.count)}</span>`).join('');
+        return `<details class="tool-row ${entry.tool_group === '开发工具' ? 'dev' : ''}">
+          <summary>
+            <span class="tool-mark">${esc(String(entry.name).slice(0, 1).toUpperCase())}</span>
+            <span class="tool-identity"><strong>${esc(entry.name)}</strong><span class="tool-meta">${esc(entry.path)}</span></span>
+            <span class="tool-meta-col">${esc(entry.tool_group)} · ${esc(entry.file_count)} 文件</span>
+            <span class="tool-size">${esc(entry.size)}</span>
+            <span class="chevron">›</span>
+          </summary>
+          <div class="tool-detail">
+            <div class="tool-stat-grid"><div><span>当前占用</span><strong>${esc(entry.size)}</strong></div><div><span>文件</span><strong>${esc(entry.file_count)}</strong></div><div><span>目录</span><strong>${esc(entry.directory_count)}</strong></div><div><span>最近修改</span><strong>${esc(entry.latest_modified ? entry.latest_modified.slice(0, 10) : '未知')}</strong></div></div>
+            <div class="tool-section-head"><h3>直属项目</h3><button class="btn copy-tool-request" data-tool-index="${globalIndex}" type="button">复制分析请求</button></div>
+            <div class="tool-table">${childRows}</div>
+            <div class="tool-section-head"><h3>实际占用最大的文件</h3></div>
+            <div class="tool-table">${largestRows}</div>
+            ${extensions ? `<div class="tool-extensions">${extensions}</div>` : ''}
+          </div>
+        </details>`;
+      }).join('');
+      root.querySelectorAll('.copy-tool-request').forEach(button => button.addEventListener('click', () => {
+        const entry = toolEntries[Number(button.dataset.toolIndex)];
+        copyText(`请继续分析工具目录：${entry.path}。只读取文件元数据，不读取配置、凭据、会话或文件正文。按缓存/临时文件、运行时/依赖、插件、日志、会话/状态、配置/凭据分组，列出路径、当前占用和风险，等待我确认后再提出任何清理命令。`);
+      }));
+    }
+    const viewConfig = {
+      overview: { brand: '只读体检', title: DATA.summary.title, subtitle: DATA.summary.subtitle },
+      cleanup: { brand: '清理', title: '清理建议', subtitle: '先看当前占用、影响和条件，再决定是否执行。' },
+      apps: { brand: '应用', title: '应用与关联数据', subtitle: '分开展示应用本体和可精确识别的关联路径。' },
+      files: { brand: '文件', title: '文件与目录', subtitle: '按大小、风险、时间和类型检查用户目录。' },
+      tools: { brand: '工具', title: 'AI 与开发工具目录', subtitle: '只读取名称、大小、时间和文件类型，不读取正文。' },
+      report: { brand: '记录', title: '扫描范围', subtitle: '查看本次扫描覆盖、主动排除和权限遗漏。' },
+    };
+    const viewAvailable = {
+      overview: true,
+      cleanup: cleanupEntries.length > 0,
+      apps: appEntries.length > 0 && !DATA.redacted,
+      files: fileEntries.length > 0,
+      tools: toolEntries.length > 0 && !DATA.redacted,
+      report: true,
+    };
+    const availabilityPairs = [
+      ['cleanup', 'cleanupNav', 'cleanupModule'],
+      ['apps', 'appsNav', 'appsModule'],
+      ['files', 'filesNav', 'filesModule'],
+      ['tools', 'toolsNav', 'toolsModule'],
+    ];
+    availabilityPairs.forEach(([view, navId, moduleId]) => {
+      document.getElementById(navId).hidden = !viewAvailable[view];
+      document.getElementById(moduleId).hidden = !viewAvailable[view];
+    });
+    document.querySelectorAll('.nav-group').forEach(group => {
+      group.hidden = !group.querySelector('button:not([hidden])');
+    });
+    function setReportView(requestedView) {
+      const view = viewAvailable[requestedView] ? requestedView : 'overview';
+      currentView = view;
+      expanded = false;
+      document.getElementById('expandButton').textContent = '展开全部';
+      document.getElementById('expandButton').hidden = !['cleanup', 'files', 'apps', 'tools'].includes(view);
+      document.querySelectorAll('[data-view-panel]').forEach(panel => { panel.hidden = panel.dataset.viewPanel !== view; });
+      const showResults = view === 'cleanup' || view === 'files';
+      document.getElementById('resultsExplorer').hidden = !showResults;
+      document.getElementById('riskSegments').hidden = view === 'cleanup';
+      document.getElementById('headerBrand').textContent = viewConfig[view].brand;
+      document.getElementById('title').textContent = viewConfig[view].title;
+      document.getElementById('subtitle').textContent = viewConfig[view].subtitle;
+      document.querySelectorAll('[data-view]').forEach(button => {
+        const active = button.dataset.view === view;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      if (showResults) {
+        activeRisk = 'all';
+        document.querySelectorAll('#riskSegments button').forEach(button => button.classList.toggle('active', button.dataset.risk === 'all'));
+        document.getElementById('resultsTitle').textContent = view === 'cleanup' ? '清理候选明细' : '文件扫描结果';
+        document.getElementById('resultsDescription').textContent = view === 'cleanup' ? '仅列出可重建候选，仍需逐项确认。' : '目录与大文件可能重叠，当前占用不能直接相加。';
+        render();
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    if (viewAvailable.apps) {
+      renderAppFilters();
+      renderApps();
+      renderSelection();
+      document.getElementById('appSearch').addEventListener('input', renderApps);
+      document.getElementById('appSort').addEventListener('change', event => { appSort = event.currentTarget.value; renderApps(); });
+      document.getElementById('copyUninstallRequest').addEventListener('click', () => {
+        const selected = appEntries.filter(entry => selectedApps.has(entry.path));
+        const list = selected.map(entry => `${entry.name}｜${entry.path}｜本体 ${entry.app_bundle_size || entry.size}｜已识别关联 ${entry.related_size || '0 B'}`).join('\n');
+        copyText(`请核对以下应用的卸载范围：\n${list}\n先重新检查运行状态、应用本体和每个关联路径的风险；逐项列出后等待我确认。只生成核对清单，文件移动由我在 Moon Clean 内确认。`);
+      });
+    }
+    if (viewAvailable.tools) {
+      renderToolGroups();
+      renderTools();
+      document.getElementById('toolSearch').addEventListener('input', renderTools);
+      document.getElementById('toolSort').addEventListener('change', event => { toolSort = event.currentTarget.value; renderTools(); });
+    }
+    document.querySelectorAll('#reportNav [data-view]:not([hidden])').forEach(button => button.addEventListener('click', () => setReportView(button.dataset.view)));
+    document.querySelectorAll('[data-open-view]:not([hidden])').forEach(button => button.addEventListener('click', () => setReportView(button.dataset.openView)));
+
+    if ((DATA.omission_count ?? DATA.warnings.length)) {
+      const warnings = document.getElementById('warnings');
+      warnings.hidden = false;
+      warnings.querySelector('ul').innerHTML = DATA.warnings.map(item => `<li>${esc(item)}</li>`).join('');
+    }
+    const initialView = DATA.mode === 'applications' || DATA.mode === 'app'
+      ? 'apps'
+      : DATA.mode === 'tools'
+        ? 'tools'
+        : DATA.mode === 'folder'
+          ? 'files'
+          : 'overview';
+    setReportView(initialView);
+  </script>
+</body>
+</html>

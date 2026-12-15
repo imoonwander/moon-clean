@@ -1,0 +1,6 @@
+interface:
+  display_name: "Moon Clean"
+  short_description: "Inspect Mac storage and review cleanup candidates"
+  icon_small: "./assets/moon-clean-icon-64.png"
+  icon_large: "./assets/moon-clean-icon-512.png"
+  default_prompt: "Use $moon-clean-skill for a read-only Mac storage report. Explain gaps and risks and leave all moves to Moon Clean."

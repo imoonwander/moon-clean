@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "slug": "moon-clean",
+  "source": "source/moon-clean-icon.svg",
+  "background": "#00000000",
+  "assets": [
+    {
+      "path": "source/moon-clean-icon-1024.png",
+      "dimensions": "1024x1024",
+      "sha256": "f539ef4c6444968d0307aa8caa3eed10cb84ec71bd5dfd745846e2dd05285fb4"
+    },
+    {
+      "path": "moon-clean-icon-512.png",
+      "dimensions": "512x512",
+      "sha256": "36b2fb5da9e7c7926142ad871ec15d061e2156e41aea164925734a180c3de704"
+    },
+    {
+      "path": "moon-clean-icon-256.png",
+      "dimensions": "256x256",
+      "sha256": "822509ad391109e74644e42b4c71db5cb1938ee4a83f7a6fe58109a58d69143a"
+    },
+    {
+      "path": "moon-clean-icon-128.png",
+      "dimensions": "128x128",
+      "sha256": "95f36e0f4b6fa78784c4fe711d65f6fd416152b9758afd53f1db6c2541d684fe"
+    },
+    {
+      "path": "moon-clean-icon-64.png",
+      "dimensions": "64x64",
+      "sha256": "dba0e9ab5eaca503b1d4a3725e6866030936ca55e7f09793778e687280fc7a5c"
+    },
+    {
+      "path": "moon-clean-icon-32.png",
+      "dimensions": "32x32",
+      "sha256": "9dacc3d318dcfa9649473ed9403cda3dac3c619121fd81ecdba2593c704595c0"
+    },
+    {
+      "path": "moon-clean-icon-16.png",
+      "dimensions": "16x16",
+      "sha256": "f57e1b6d9baef6ecccaacd992643afd5a2a7084526e2a2c44be9bc151ea27b82"
+    },
+    {
+      "path": "moon-clean-github-avatar-400.png",
+      "dimensions": "400x400",
+      "sha256": "51086ac1469b5309e4f4a4dd9bb3bd6a25cd203e3378ef622428cb4b6e84575b"
+    },
+    {
+      "path": "moon-clean-social-preview-1280x640.png",
+      "dimensions": "1280x640",
+      "sha256": "e1e203769acd57c18df5be3915605b441159bebc25a693d2d70e81f1a174dbcb"
+    },
+    {
+      "path": "source/moon-clean-icon.svg",
+      "sha256": "6fdbacf5dbd0338b630032d3ffd5e43d2306b52d69f15b58be738e19fd404927"
+    },
+    {
+      "path": "MoonClean.icns",
+      "sha256": "92a0e111223b18416221d8da97012dd197df4494ae7b41be91e032b1e7bc32b5"
+    }
+  ]
+}

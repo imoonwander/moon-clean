@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Moon Clean Beta — crescent clean</title>
+  <desc id="desc">A forest-green crescent and sparkle on a warm white rounded square, with a diagonal BETA ribbon clipped into the upper-right corner.</desc>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#F7F6F2" stroke="#E1E2DB" stroke-width="6"/>
+  <defs><mask id="crescent"><rect width="1024" height="1024" fill="white"/><circle cx="590" cy="392" r="218" fill="black"/></mask></defs>
+  <circle cx="466" cy="520" r="254" fill="#486555" mask="url(#crescent)"/>
+  <path d="M690 292 C696 350 715 369 773 375 C715 381 696 400 690 458 C684 400 665 381 607 375 C665 369 684 350 690 292Z" fill="#486555"/>
+  <g aria-label="BETA development build">
+    <defs><clipPath id="tile"><rect x="64" y="64" width="896" height="896" rx="200"/></clipPath></defs>
+    <path d="M680 64H824L960 200V344Z" fill="#486555" clip-path="url(#tile)"/>
+    <g transform="translate(842 154) rotate(45) scale(0.62) translate(-144 -40)" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0V80H27Q50 80 50 60Q50 40 27 40H0M0 0H26Q46 0 46 20Q46 40 26 40"/>
+      <path transform="translate(76 0)" d="M48 0H0V80H48M0 40H38"/>
+      <path transform="translate(150 0)" d="M0 0H56M28 0V80"/>
+      <path transform="translate(232 0)" d="M0 80L28 0L56 80M11 51H45"/>
+    </g>
+  </g>
+</svg>

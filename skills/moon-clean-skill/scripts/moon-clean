@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+here="$(cd "$(dirname "$0")" && pwd -P)"
+if [ -x "$here/MoonCleanReport" ]; then
+    exec "$here/MoonCleanReport" "$@"
+fi
+root="$(cd "$here/../../.." && pwd)"
+if [ ! -f "$root/Package.swift" ]; then
+    echo "Missing MoonCleanReport. Install the packaged Skill." >&2
+    exit 1
+fi
+exec swift run --package-path "$root" MoonCleanReport --skill "$here/.." "$@"
